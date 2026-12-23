@@ -8,6 +8,7 @@ const dir = new URL('./legacy/', import.meta.url);
 const STUBS = `
   let ENEMY_SPR, lastRun = null;
   const fx = {}, resetFx = () => {}, updateFx = () => {}, burst = () => {}, ring = () => {}, skillFx = () => {},
+    RENAMED = { 'Sharp Claws': 'Sharp Blades', 'Quick Paws': 'Quick Hands' },
     floatText = () => {}, sfx = () => {}, showCards = () => {}, onRunEnd = r => { lastRun = r; };`;
 const BRIDGE = `({
   TOWERS, MAPS, UPGRADES, RARITY, TRAITS, save: () => save,
@@ -21,7 +22,7 @@ const BRIDGE = `({
   snapshot: () => ({
     gold, lives, wave, bossKills, picking, xp, lvl, cardsDue, rerolls, over, spawnQ, cd, frost, pop, kick,
     boon: [boon.dmg, boon.spd, boon.rng, boon.crit, boon.boss, boon.gold, boon.farm, boon.cap],
-    offer: picking ? offer.map(o => [o.b.name, CARD_TIERS.findIndex(t => t.m === o.tier.m), TOWERS[o.k].id]) : [],
+    offer: picking ? offer.map(o => [RENAMED[o.b.name] ?? o.b.name, CARD_TIERS.findIndex(t => t.m === o.tier.m), TOWERS[o.k].id]) : [],
     grid: grid.map(t => t && [TOWERS[t.t].id, t.lv, t.haste || 0, t.richT || 0, t.sk || 0, t.bf || { dmg: 0, spd: 0, rng: 0 }, (t.wisps || []).map(w => [w.x, w.y, w.cd, w.life])]),
     enemies: enemies.map(e => [e.kind, e.d, e.route, e.hp, e.max, e.v, e.slowT, e.slowK, e.t, e.mini, e.mad, e.shield, e.blinkCd, e.el, e.expose?.remaining, e.stun?.remaining, e.poison?.remaining, e.bounty?.remaining]),
     shots: shots.map(s => [s.x, s.y, s.dmg, s.gold, s.crit]),
@@ -35,7 +36,8 @@ const swap = (code: string, from: string, to: string) => {
   return code.replaceAll(from, to);
 };
 let rules = fs.readFileSync(new URL('order.txt', dir), 'utf8').trim().split('\n')
-  .map(f => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n;\n');
+  // Units were renamed since: give the old roster the new ids, by position, before the save loads.
+  .map(f => (f === 'js/meta.js' ? 'TOWERS.forEach((t, i) => { t.id = __ids[i]; });\n' : '') + fs.readFileSync(new URL(f, dir), 'utf8')).join('\n;\n');
 // Damage numbers jitter sideways: a cosmetic roll the new rules don't make.
 rules = swap(rules, 'x + (Math.random() * 16 - 8)', 'x');
 rules = swap(swap(rules, 'Math.random()', '__rng()'), 'Date.now()', '__now');
@@ -43,7 +45,7 @@ rules = swap(swap(rules, 'Math.random()', '__rng()'), 'Date.now()', '__now');
 rules = swap(rules, 'dash: { every: 4, k: 1.45 }', 'dash: { every: 4, time: 1, k: 1.45 }');
 rules = swap(rules, 'dash: { every: 3.5, k: 1.55 }', 'dash: { every: 3.5, time: 1, k: 1.55 }');
 // One function scope for everything: the old files share their top-level names, as <script> tags do.
-const boot = new Function('__rng', '__now', 'localStorage', `${STUBS}\n${rules}\nreturn ${BRIDGE};`);
+const boot = new Function('__rng', '__now', '__ids', 'localStorage', `${STUBS}\n${rules}\nreturn ${BRIDGE};`);
 
 const oldTrait = (t?: OwnedTrait) => t ? [TRAITS.findIndex(T => T.name === t.name), t.tier] : null;
 export const toOldSave = (p: Profile) => ({
@@ -55,7 +57,7 @@ export const toOldSave = (p: Profile) => ({
 
 export function loadLegacy(profile: Profile, rng: Rng, now: number) {
   const saved = JSON.stringify(toOldSave(profile));
-  return boot(rng, now, { getItem: (k: string) => k === 'critSave' ? saved : null, setItem() {} });
+  return boot(rng, now, UNITS.map(u => u.id), { getItem: (k: string) => k === 'critSave' ? saved : null, setItem() {} });
 }
 
 export function seeded(seed: number): Rng {         // mulberry32

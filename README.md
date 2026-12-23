@@ -1,6 +1,6 @@
 # Critter Defense (new version)
 
-A rebuild of [Critter Defense](https://github.com/Orniki9535-ultimate/Game) on Next.js and TypeScript. It plays the same; everything around the gameplay is new.
+A rebuild of [Critter Defense](https://github.com/Orniki9535-ultimate/Game) on Next.js and TypeScript. It plays the same, with fantasy heroes in place of the animals; everything around the gameplay is new.
 
 ## Commands
 
@@ -20,7 +20,10 @@ Needs Node 22.18 or newer.
   - `game.ts`: one run (`new Game({ map, profile })`, then `update(dt)`)
   - `progress.ts`: profile, stars, gacha, traits, upgrades
   - `units.ts`, `maps.ts`, `config.ts`: the numbers
-- `src/app/`: pages. Only a placeholder for now.
+- `src/draw/`: everything on the canvas, plus sound.
+  - `board.ts`: one frame of a run; `effects.ts`: particles, skills, banners; `scenery.ts`: map backdrops
+  - `figure.ts`: every hero and enemy, from the `look` in `units.ts` and `maps.ts`
+- `src/app/`: the page. `play.tsx` picks a stage and team, `game-screen.tsx` plays it. For now this is a try-out mode: everything is unlocked and nothing is saved.
 - `test/legacy/`: the old game's rule files (commit `7397ca3`), kept only to compare against. Don't edit them.
 
 ## Parity tests

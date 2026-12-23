@@ -55,8 +55,8 @@ export const CARD_TIERS = [{ w: 60, m: 1 }, { w: 28, m: 2 }, { w: 10, m: 3 }, { 
 export type BoonStat = 'dmg' | 'spd' | 'rng' | 'crit' | 'boss' | 'gold' | 'farm' | 'cap';
 export interface BoonCard { name: string; mul?: [BoonStat, number]; add?: [BoonStat, number]; hero?: number; lives?: number }
 export const BOONS: BoonCard[] = [
-  { name: 'Sharp Claws', mul: ['dmg', 1.04] },
-  { name: 'Quick Paws', mul: ['spd', 1.03] },
+  { name: 'Sharp Blades', mul: ['dmg', 1.04] },
+  { name: 'Quick Hands', mul: ['spd', 1.03] },
   { name: 'Eagle Eyes', add: ['rng', 0.05] },
   { name: 'Lucky Strike', add: ['crit', 0.04] },
   { name: 'Boss Slayer', add: ['boss', 0.2] },
