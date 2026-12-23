@@ -129,7 +129,7 @@ export const STAGES: GameMap[] = [
     variants: { runner: 'reinforced-runner', tank: 'reinforced-tank' },
     enemies: {
       slime: { name: 'Reef Slime', hp: 1.1, speed: 1, gold: 4, size: 40, leak: 1, body: '#0e7490' },
-      runner: { name: 'Riptide Ray', hp: 0.55, speed: 1.8, gold: 4, size: 32, leak: 1, body: '#a5f3fc', dash: { every: 4, k: 1.45 } },
+      runner: { name: 'Riptide Ray', hp: 0.55, speed: 1.8, gold: 4, size: 32, leak: 1, body: '#a5f3fc', dash: { every: 4, time: 1, k: 1.45 } },
       tank: { name: 'Coral Guard', hp: 3.4, speed: 0.55, gold: 8, size: 50, leak: 2, body: '#164e63', armor: 0.25 },
       boss: { name: 'Tidebound Leviathan', hp: 18, speed: 0.52, gold: 44, size: 68, leak: 5, body: '#0e7490', summon: { kind: 'runner', n: 2, every: 6, hp: 0.45 } },
       'reinforced-runner': { name: 'Undertow Ray', hp: 0.55, speed: 1.8, gold: 4, size: 32, leak: 1, body: '#8ee7e6', blink: { every: 5.5, distance: 32 } },
@@ -248,7 +248,7 @@ export const STAGES: GameMap[] = [
     variants: { runner: 'reinforced-runner', tank: 'reinforced-tank' },
     enemies: {
       slime: { name: 'Cloud Spark', hp: 1.1, speed: 1, gold: 4, size: 40, leak: 1, body: '#1d4ed8' },
-      runner: { name: 'Gale Diver', hp: 0.55, speed: 1.8, gold: 4, size: 32, leak: 1, body: '#e0f2fe', dash: { every: 3.5, k: 1.55 } },
+      runner: { name: 'Gale Diver', hp: 0.55, speed: 1.8, gold: 4, size: 32, leak: 1, body: '#e0f2fe', dash: { every: 3.5, time: 1, k: 1.55 } },
       tank: { name: 'Stormplate', hp: 3.4, speed: 0.55, gold: 8, size: 50, leak: 2, body: '#293b68', armor: 0.28, noSlow: true },
       boss: { name: 'Tempest Sovereign', hp: 22, speed: 0.52, gold: 44, size: 68, leak: 5, body: '#1d4ed8', armor: 0.12, enrage: { below: 0.45, speed: 1.65 }, noSlow: true },
       'reinforced-runner': { name: 'Cloudskip Diver', hp: 0.55, speed: 1.8, gold: 4, size: 32, leak: 1, body: '#91ceff', blink: { every: 4.6, distance: 42 } },

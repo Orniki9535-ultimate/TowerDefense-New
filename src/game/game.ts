@@ -538,8 +538,7 @@ export class Game {
       fx.ring(x, y, '#c084fc'); e.d += T.blink.distance; fx.ring(...this.enemyPos(e), '#e9d5ff');
     }
     const before = e.d;
-    // Dashes without a `time` never trigger; the old game behaved this way too (Riptide Ray, Gale Diver).
-    const dash = T.dash?.time && e.t % T.dash.every < T.dash.time ? T.dash.k : 1;
+    const dash = T.dash && e.t % T.dash.every < T.dash.time ? T.dash.k : 1;
     const step = e.v * (e.slowT > 0 ? e.slowK : 1) * dash * dt;
     if (!stopped) {                                 // the nearest wall ahead stops the enemy, which bites it
       const wall = this.walls.reduce<Wall | null>((b, w) => w.route === route && w.d - 14 >= e.d - 0.5 && w.d - 14 <= e.d + step && (!b || w.d < b.d) ? w : b, null);

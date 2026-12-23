@@ -38,7 +38,7 @@ export interface EnemyType {
   name: string; hp: number; speed: number; gold: number; size: number; leak: number; body: string;
   split?: { kind: string; n: number; hp: number };
   summon?: { kind: string; n: number; every: number; hp: number };
-  dash?: { every: number; k: number; time?: number };
+  dash?: { every: number; time: number; k: number };   // x`k` speed for the first `time` seconds of every `every`
   blink?: { every: number; distance: number };
   enrage?: { below: number; speed: number };
   freeze?: { r: number; t: number };

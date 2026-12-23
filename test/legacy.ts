@@ -39,6 +39,9 @@ let rules = fs.readFileSync(new URL('order.txt', dir), 'utf8').trim().split('\n'
 // Damage numbers jitter sideways: a cosmetic roll the new rules don't make.
 rules = swap(rules, 'x + (Math.random() * 16 - 8)', 'x');
 rules = swap(swap(rules, 'Math.random()', '__rng()'), 'Date.now()', '__now');
+// Fixed since: Riptide Ray and Gale Diver had no dash `time`, so they never dashed.
+rules = swap(rules, 'dash: { every: 4, k: 1.45 }', 'dash: { every: 4, time: 1, k: 1.45 }');
+rules = swap(rules, 'dash: { every: 3.5, k: 1.55 }', 'dash: { every: 3.5, time: 1, k: 1.55 }');
 // One function scope for everything: the old files share their top-level names, as <script> tags do.
 const boot = new Function('__rng', '__now', 'localStorage', `${STUBS}\n${rules}\nreturn ${BRIDGE};`);
 

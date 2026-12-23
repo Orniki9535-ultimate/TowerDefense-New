@@ -25,4 +25,4 @@ Needs Node 22.18 or newer.
 
 ## Parity tests
 
-The same scripted player plays the old and new rules with the same random seed, and the whole board is compared as they go: six runs on each of the 15 maps. The first deliberate balance change will make these fail. That is the time to delete `test/legacy` and the parity tests.
+The same scripted player plays the old and new rules with the same random seed, and the whole board is compared as they go: six runs on each of the 15 maps. Bugs fixed since are patched into the old rules in `test/legacy.ts`, so the comparison still holds. Once you start rebalancing on purpose, delete `test/legacy` and the parity tests.
