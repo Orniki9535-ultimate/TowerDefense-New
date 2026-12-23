@@ -1,5 +1,6 @@
 export type Point = [number, number];
 export type Element = 'light' | 'dark' | 'fire' | 'ice' | 'thunder';
+// 'slime' is the ordinary enemy of every stage, whatever it looks like.
 export type Role = 'slime' | 'runner' | 'tank' | 'boss';
 export type BuffStat = 'dmg' | 'spd' | 'rng';
 
@@ -16,6 +17,20 @@ export interface Skill {
   poison?: number; pierce?: number; trap?: number; bounty?: number; fan?: number;
 }
 
+// What a character is drawn from; see src/draw/figure.ts.
+export type Hat = 'wizard' | 'hood' | 'helm' | 'plume' | 'horned' | 'horns' | 'crown' | 'band' | 'feather' | 'goggles' | 'tophat' | 'turban'
+  | 'nemes' | 'fin' | 'mushroom' | 'leaves';
+export type Weapon = 'sword' | 'rapier' | 'greatsword' | 'daggers' | 'knives' | 'spear' | 'axe' | 'hammer' | 'club' | 'pick' | 'scythe' | 'bow'
+  | 'crossbow' | 'sling' | 'staff' | 'orb' | 'flask' | 'bag' | 'fan' | 'drum' | 'lute' | 'harp' | 'lantern' | 'shield';
+export interface Look {
+  shape?: 'ghost' | 'golem';                        // default: a chibi person
+  face?: 'evil' | 'skull' | 'visor' | 'bandage' | 'beak';
+  skin: string; outfit: string; trim: string; eyes?: string;
+  hair?: string; style?: 'short' | 'spiky' | 'bob' | 'long' | 'buns';
+  hat?: Hat; hatCol?: string; weapon?: Weapon; weaponCol?: string;
+  beard?: string; cape?: string; wings?: string; halo?: string; ears?: boolean; fangs?: boolean;
+}
+
 export interface Unit {
   id: string; name: string; rarity: number; element?: Element; desc: string;
   cost: number; dmg: number; cd: number; range: number;
@@ -26,16 +41,16 @@ export interface Unit {
   buff?: Partial<Record<BuffStat, number>>;         // support aura
   walls?: number; wallHp?: number; wisps?: number;  // summoners
   moonWeight?: number;                              // Moon Shadow banner only, in tenths of a percent
-  skill?: Skill; inspiration?: string;
-  // Look
-  aura: string; body: string; belly: string; ear?: string; earCol?: string; earBody?: string; collar?: string;
-  mane?: string; horns?: string; wings?: string; mark?: string; markCol?: string; patches?: string; crest?: string;
-  tails?: string; halo?: string; crown?: string; coat?: string; trim?: string; shell?: string;
+  skill?: Skill;
+  aura: string;                                     // color of its shots and effects
+  look: Look;
 }
 
 // hp/speed multiply the wave's base stats; leak = lives lost.
 export interface EnemyType {
-  name: string; hp: number; speed: number; gold: number; size: number; leak: number; body: string;
+  name: string; hp: number; speed: number; gold: number; size: number; leak: number;
+  body: string;                                     // main color, for effects
+  look: Look;
   split?: { kind: string; n: number; hp: number };
   summon?: { kind: string; n: number; every: number; hp: number };
   dash?: { every: number; time: number; k: number };   // x`k` speed for the first `time` seconds of every `every`

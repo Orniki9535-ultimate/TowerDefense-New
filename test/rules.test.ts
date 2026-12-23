@@ -7,10 +7,15 @@ import { UNITS } from '../src/game/units.ts';
 import { loadLegacy, seeded, toOldSave } from './legacy.ts';
 import { NOW, json, outcomes, plain, playMap, seenCards, seenKinds, seenSkills } from './play.ts';
 
-test('unit, map and tuning data match', () => {
+// Names and looks are new; every number must still be the old one.
+const LOOK_KEYS = 'name desc aura look body belly ear earCol earBody collar mane horns wings mark markCol patches crest tails halo crown coat trim shell inspiration icon fx col'.split(' ');
+const numbers = (v: any): any => Array.isArray(v) ? v.map(numbers) : v && typeof v === 'object'
+  ? Object.fromEntries(Object.entries(v).filter(([k]) => !LOOK_KEYS.includes(k)).map(([k, x]) => [k, numbers(x)])) : v;
+
+test('unit, map and tuning numbers match', () => {
   const old = loadLegacy(newProfile(), seeded(1), NOW);
-  assert.deepEqual(plain(UNITS), plain(old.TOWERS));
-  assert.deepEqual(plain(MAPS), plain(old.MAPS));
+  assert.deepEqual(numbers(plain(UNITS)), numbers(plain(old.TOWERS)));
+  assert.deepEqual(numbers(plain(MAPS)), numbers(plain(old.MAPS)));
   assert.deepEqual(plain(RARITY), plain(old.RARITY));
   assert.deepEqual(TRAITS.map(t => [t.name, t.w, t.stat, t.v, t.all]), plain(old.TRAITS.map((t: any) => [t.name, t.w, t.stat, t.v, t.all])).map((r: any[]) => r.map(x => x ?? undefined)));
   assert.deepEqual(Object.entries(UPGRADES).map(([id, u]) => [id, u.max, u.base]), plain(old.UPGRADES.map((u: any) => [u.id, u.max, u.base])));

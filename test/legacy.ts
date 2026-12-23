@@ -35,7 +35,8 @@ const swap = (code: string, from: string, to: string) => {
   return code.replaceAll(from, to);
 };
 let rules = fs.readFileSync(new URL('order.txt', dir), 'utf8').trim().split('\n')
-  .map(f => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n;\n');
+  // Units were renamed since: give the old roster the new ids, by position, before the save loads.
+  .map(f => (f === 'js/meta.js' ? 'TOWERS.forEach((t, i) => { t.id = __ids[i]; });\n' : '') + fs.readFileSync(new URL(f, dir), 'utf8')).join('\n;\n');
 // Damage numbers jitter sideways: a cosmetic roll the new rules don't make.
 rules = swap(rules, 'x + (Math.random() * 16 - 8)', 'x');
 rules = swap(swap(rules, 'Math.random()', '__rng()'), 'Date.now()', '__now');
@@ -43,7 +44,7 @@ rules = swap(swap(rules, 'Math.random()', '__rng()'), 'Date.now()', '__now');
 rules = swap(rules, 'dash: { every: 4, k: 1.45 }', 'dash: { every: 4, time: 1, k: 1.45 }');
 rules = swap(rules, 'dash: { every: 3.5, k: 1.55 }', 'dash: { every: 3.5, time: 1, k: 1.55 }');
 // One function scope for everything: the old files share their top-level names, as <script> tags do.
-const boot = new Function('__rng', '__now', 'localStorage', `${STUBS}\n${rules}\nreturn ${BRIDGE};`);
+const boot = new Function('__rng', '__now', '__ids', 'localStorage', `${STUBS}\n${rules}\nreturn ${BRIDGE};`);
 
 const oldTrait = (t?: OwnedTrait) => t ? [TRAITS.findIndex(T => T.name === t.name), t.tier] : null;
 export const toOldSave = (p: Profile) => ({
@@ -55,7 +56,7 @@ export const toOldSave = (p: Profile) => ({
 
 export function loadLegacy(profile: Profile, rng: Rng, now: number) {
   const saved = JSON.stringify(toOldSave(profile));
-  return boot(rng, now, { getItem: (k: string) => k === 'critSave' ? saved : null, setItem() {} });
+  return boot(rng, now, UNITS.map(u => u.id), { getItem: (k: string) => k === 'critSave' ? saved : null, setItem() {} });
 }
 
 export function seeded(seed: number): Rng {         // mulberry32
