@@ -2,7 +2,7 @@
 import { TAU, W } from '../game/config.ts';
 import type { Effects, Sound } from '../game/game.ts';
 import type { Point } from '../game/types.ts';
-import { sceneLine, sceneOval, sceneShape } from './scenery.ts';
+import { sceneLine, sceneOval, sceneShape } from './scenery/helpers.ts';
 import { playSound } from './sound.ts';
 
 type G = CanvasRenderingContext2D;
