@@ -74,3 +74,5 @@ export interface GameMap {
   ground: string[]; spot: string; road: string[];
   air: { color: string; n: number; vx: number; vy: number; r: number };
 }
+// What an Endless map sets itself; the rest is shared (ENDLESS_BASE).
+export type EndlessMap = Pick<GameMap, 'id' | 'name' | 'color' | 'element' | 'path' | 'ground' | 'spot' | 'road' | 'air'>;

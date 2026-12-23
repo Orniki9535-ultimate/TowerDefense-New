@@ -1,119 +1,57 @@
 import type { Unit } from './types.ts';
+import { squire } from './units/squire.ts';
+import { emberRogue } from './units/ember-rogue.ts';
+import { spearman } from './units/spearman.ts';
+import { frostApprentice } from './units/frost-apprentice.ts';
+import { berserker } from './units/berserker.ts';
+import { arbalist } from './units/arbalist.ts';
+import { merchant } from './units/merchant.ts';
+import { pyromancer } from './units/pyromancer.ts';
+import { iceWitch } from './units/ice-witch.ts';
+import { duelist } from './units/duelist.ts';
+import { alchemist } from './units/alchemist.ts';
+import { phoenixKnight } from './units/phoenix-knight.ts';
+import { moonArcher } from './units/moon-archer.ts';
+import { highPriestess } from './units/high-priestess.ts';
+import { slinger } from './units/slinger.ts';
+import { nightHunter } from './units/night-hunter.ts';
+import { frostKnight } from './units/frost-knight.ts';
+import { treasurer } from './units/treasurer.ts';
+import { stormblade } from './units/stormblade.ts';
+import { sakuraDancer } from './units/sakura-dancer.ts';
+import { abyssKnight } from './units/abyss-knight.ts';
+import { starSage } from './units/star-sage.ts';
+import { eclipseQueen } from './units/eclipse-queen.ts';
+import { holyKing } from './units/holy-king.ts';
+import { warDrummer } from './units/war-drummer.ts';
+import { bard } from './units/bard.ts';
+import { songstress } from './units/songstress.ts';
+import { mason } from './units/mason.ts';
+import { spiritMedium } from './units/spirit-medium.ts';
+import { fortuneTeller } from './units/fortune-teller.ts';
+import { sealChampion } from './units/seal-champion.ts';
+import { ravenIllusionist } from './units/raven-illusionist.ts';
+import { voltstep } from './units/voltstep.ts';
+import { sandWarden } from './units/sand-warden.ts';
+import { tideReaver } from './units/tide-reaver.ts';
+import { plagueDoctor } from './units/plague-doctor.ts';
+import { galeDancer } from './units/gale-dancer.ts';
+import { earthTrapper } from './units/earth-trapper.ts';
+import { shadowBroker } from './units/shadow-broker.ts';
+import { bladeJuggler } from './units/blade-juggler.ts';
+import { glacierLancer } from './units/glacier-lancer.ts';
+import { meteorWarlock } from './units/meteor-warlock.ts';
+import { vampireLord } from './units/vampire-lord.ts';
 
+// Each unit has its own file in units/. To add one, create its file, then import and list it here.
 // Order only affects the Rate Up rotation; profiles refer to units by id.
 export const UNITS: Unit[] = [
-  { id: 'squire', name: 'Squire', desc: 'Steady all-rounder', rarity: 0, element: 'light', cost: 10, dmg: 6, cd: 0.8, range: 110, aura: '#a3e635',
-    look: { skin: '#f6d0b1', hair: '#8b5a2b', style: 'short', outfit: '#4d7c0f', trim: '#fde68a', weapon: 'sword', weaponCol: '#dbe4ee' } },
-  { id: 'ember-rogue', name: 'Ember Rogue', desc: 'Rapid daggers, short range', rarity: 0, element: 'fire', cost: 15, dmg: 3, cd: 0.3, range: 90, aura: '#fb923c',
-    look: { skin: '#c98f63', hat: 'hood', hatCol: '#c2410c', outfit: '#7c2d12', trim: '#fdba74', weapon: 'daggers', weaponCol: '#fed7aa' } },
-  { id: 'spearman', name: 'Storm Spearman', desc: 'Goes for the toughest enemy', rarity: 0, element: 'thunder', cost: 20, dmg: 14, cd: 1.1, range: 115, target: 'strong', aura: '#38bdf8',
-    look: { skin: '#f6d0b1', hat: 'helm', hatCol: '#94a3b8', outfit: '#1d4ed8', trim: '#fde047', weapon: 'spear', weaponCol: '#fde047' } },
-  { id: 'frost-apprentice', name: 'Frost Apprentice', desc: 'Slows what it hits', rarity: 0, element: 'ice', cost: 20, dmg: 3, cd: 1, range: 100, slow: 0.5, aura: '#67e8f9',
-    look: { skin: '#f6d0b1', hair: '#e0f2fe', style: 'bob', hat: 'wizard', hatCol: '#0284c7', outfit: '#0369a1', trim: '#bae6fd', weapon: 'staff', weaponCol: '#67e8f9' } },
-  { id: 'berserker', name: 'Flame Berserker', desc: 'Axe swings that hit a whole group', rarity: 1, element: 'fire', cost: 30, dmg: 10, cd: 1.6, range: 100, splash: 45, aura: '#facc15',
-    look: { skin: '#c98f63', hair: '#dc2626', style: 'spiky', hat: 'band', hatCol: '#facc15', outfit: '#7f1d1d', trim: '#fbbf24', weapon: 'axe', weaponCol: '#e5e7eb', beard: '#dc2626' } },
-  { id: 'arbalist', name: 'Dark Arbalist', desc: 'Long-range heavy bolts', rarity: 1, element: 'dark', cost: 30, dmg: 28, cd: 2.2, range: 190, aura: '#a3a3a3',
-    look: { skin: '#e9dff0', hat: 'hood', hatCol: '#3f3f46', outfit: '#27272a', trim: '#a1a1aa', weapon: 'crossbow', weaponCol: '#a16207' } },
-  { id: 'merchant', name: 'Merchant', desc: 'Makes gold, never attacks', rarity: 1, element: 'dark', cost: 25, max: 3, dmg: 0, cd: 6, range: 0, farm: 5, aura: '#f472b6',
-    look: { skin: '#f6d0b1', hair: '#713f12', style: 'short', hat: 'feather', hatCol: '#be185d', outfit: '#9d174d', trim: '#fbcfe8', weapon: 'bag', weaponCol: '#d97706' } },
-  { id: 'pyromancer', name: 'Pyromancer', desc: 'Huge fire blast, pricey', rarity: 1, element: 'fire', cost: 60, dmg: 40, cd: 2, range: 130, splash: 60, aura: '#fb7185',
-    look: { skin: '#c98f63', hair: '#1c1917', style: 'long', hat: 'wizard', hatCol: '#b91c1c', outfit: '#991b1b', trim: '#fbbf24', weapon: 'staff', weaponCol: '#f97316' } },
-  { id: 'ice-witch', name: 'Ice Witch', desc: 'Freezing splash', rarity: 2, element: 'ice', cost: 35, dmg: 5, cd: 1.2, range: 110, splash: 40, slow: 0.4, aura: '#7dd3fc',
-    look: { skin: '#e9dff0', hair: '#93c5fd', style: 'long', hat: 'wizard', hatCol: '#3730a3', outfit: '#4338ca', trim: '#a5f3fc', weapon: 'staff', weaponCol: '#a5f3fc' } },
-  { id: 'duelist', name: 'Lightning Duelist', desc: 'Rapid strikes on the toughest', rarity: 2, element: 'thunder', cost: 40, dmg: 8, cd: 0.45, range: 110, target: 'strong', aura: '#fde047',
-    look: { skin: '#f6d0b1', hair: '#fde047', style: 'bob', hat: 'feather', hatCol: '#6d28d9', outfit: '#5b21b6', trim: '#fde047', weapon: 'rapier', weaponCol: '#fef9c3' } },
-  { id: 'alchemist', name: 'Ember Alchemist', desc: 'Explosive flasks that splash', rarity: 2, element: 'fire', cost: 40, dmg: 18, cd: 1.4, range: 110, splash: 50, aura: '#f97316',
-    look: { skin: '#f6d0b1', hair: '#ea580c', style: 'spiky', hat: 'goggles', hatCol: '#78350f', outfit: '#a16207', trim: '#fef3c7', weapon: 'flask', weaponCol: '#f97316' } },
-  { id: 'phoenix-knight', name: 'Phoenix Knight', desc: 'Fast, wide fire splash', rarity: 3, element: 'fire', cost: 60, dmg: 30, cd: 1, range: 140, splash: 50, aura: '#ef4444',
-    skill: { name: 'Rebirth Blaze', desc: 'fire nova around it', cd: 8, r: 140, mult: 3, fx: 'nova', col: '#f97316' },
-    look: { skin: '#f6d0b1', hat: 'plume', hatCol: '#ef4444', outfit: '#b91c1c', trim: '#fbbf24', weapon: 'sword', weaponCol: '#fdba74', wings: '#fb923c' } },
-  { id: 'moon-archer', name: 'Moon Archer', desc: 'Far sniper that slows', rarity: 3, element: 'dark', cost: 60, dmg: 60, cd: 1.8, range: 200, target: 'strong', slow: 0.6, aura: '#c4b5fd',
-    skill: { name: 'Moon Arrow', desc: 'x6 hit on the toughest, slows', cd: 7, r: 0, top: 1, mult: 6, slow: 0.3, fx: 'beam' },
-    look: { skin: '#e9dff0', hair: '#ede9fe', style: 'long', hat: 'band', hatCol: '#8b5cf6', outfit: '#4c1d95', trim: '#c4b5fd', weapon: 'bow', weaponCol: '#ddd6fe', ears: true } },
-  { id: 'high-priestess', name: 'High Priestess', desc: 'Huge slowing blast', rarity: 4, element: 'light', cost: 90, dmg: 70, cd: 1.5, range: 160, splash: 70, slow: 0.5, aura: '#facc15',
-    skill: { name: 'Heaven\'s Blessing', desc: 'hits every enemy, slows', cd: 10, r: 0, mult: 2, slow: 0.5, fx: 'pillar', col: '#facc15' },
-    look: { skin: '#f6d0b1', hair: '#fde68a', style: 'long', hat: 'band', hatCol: '#facc15', outfit: '#fffbeb', trim: '#eab308', weapon: 'staff', weaponCol: '#fde047', halo: '#facc15' } },
-  { id: 'slinger', name: 'Spark Slinger', rarity: 0, element: 'thunder', desc: 'Cheap and quick', cost: 8, dmg: 4, cd: 0.55, range: 95, aura: '#fcd34d',
-    look: { skin: '#8d5a3b', hair: '#292524', style: 'spiky', hat: 'band', hatCol: '#eab308', outfit: '#ca8a04', trim: '#fef08a', weapon: 'sling', weaponCol: '#78350f' } },
-  { id: 'night-hunter', name: 'Night Hunter', rarity: 1, element: 'dark', desc: 'Sniper for the toughest', cost: 25, dmg: 12, cd: 1.2, range: 170, target: 'strong', aura: '#d6a77a',
-    look: { skin: '#c98f63', hat: 'hood', hatCol: '#1e3a34', outfit: '#134e4a', trim: '#d6a77a', weapon: 'bow', weaponCol: '#a16207' } },
-  { id: 'frost-knight', name: 'Frost Knight', rarity: 2, element: 'ice', desc: 'Icy hammer splash that slows', cost: 35, dmg: 7, cd: 1, range: 105, splash: 45, slow: 0.45, aura: '#93c5fd',
-    look: { skin: '#f6d0b1', hat: 'helm', hatCol: '#93c5fd', outfit: '#1e40af', trim: '#e0f2fe', weapon: 'hammer', weaponCol: '#bfdbfe' } },
-  { id: 'treasurer', name: 'Guild Treasurer', rarity: 2, element: 'thunder', desc: 'Makes lots of gold', cost: 40, max: 2, dmg: 0, cd: 6, range: 0, farm: 9, aura: '#86efac',
-    look: { skin: '#f6d0b1', hair: '#e5e7eb', style: 'short', hat: 'tophat', hatCol: '#166534', outfit: '#15803d', trim: '#fde047', weapon: 'bag', weaponCol: '#eab308', beard: '#e5e7eb' } },
-  { id: 'stormblade', name: 'Stormblade', rarity: 3, element: 'thunder', desc: 'Rapid cuts on the toughest', cost: 65, dmg: 24, cd: 0.5, range: 130, target: 'strong', aura: '#60a5fa',
-    skill: { name: 'Chain Lightning', desc: 'x3 hit on the 5 toughest', cd: 7, r: 0, top: 5, mult: 3, fx: 'chain', col: '#bfdbfe' },
-    look: { skin: '#f6d0b1', hair: '#dbeafe', style: 'spiky', outfit: '#1e3a8a', trim: '#60a5fa', weapon: 'daggers', weaponCol: '#fde047', cape: '#2563eb' } },
-  { id: 'sakura-dancer', name: 'Sakura Dancer', rarity: 3, element: 'light', desc: 'Petal splash that slows', cost: 60, dmg: 26, cd: 1.1, range: 150, splash: 50, slow: 0.6, aura: '#f9a8d4',
-    skill: { name: 'Petal Storm', desc: 'near-freezes everything nearby', cd: 9, r: 160, mult: 1, slow: 0.15, fx: 'petals' },
-    look: { skin: '#f6d0b1', hair: '#f472b6', style: 'buns', outfit: '#fce7f3', trim: '#db2777', weapon: 'fan', weaponCol: '#f9a8d4' } },
-  { id: 'abyss-knight', name: 'Abyss Knight', rarity: 4, element: 'dark', desc: 'Dark flame blast', cost: 95, dmg: 90, cd: 1.8, range: 140, splash: 70, aura: '#6366f1',
-    skill: { name: 'Black Flame', desc: 'x4 nova around it', cd: 9, r: 140, mult: 4, fx: 'nova', col: '#3b0764' },
-    look: { skin: '#e9dff0', hat: 'horned', hatCol: '#312e81', outfit: '#1e1b4b', trim: '#818cf8', weapon: 'greatsword', weaponCol: '#6366f1', cape: '#4338ca', face: 'visor', eyes: '#a5b4fc' } },
-  { id: 'star-sage', name: 'Starlight Sage', rarity: 4, element: 'light', desc: 'Fast long-range strikes', cost: 90, dmg: 55, cd: 0.9, range: 180, target: 'strong', aura: '#f0abfc',
-    skill: { name: 'Starfall', desc: 'x3 hit on every enemy', cd: 10, r: 0, mult: 3, fx: 'pillar', col: '#f472b6' },
-    look: { skin: '#8d5a3b', hair: '#f5d0fe', style: 'long', hat: 'wizard', hatCol: '#86198f', outfit: '#a21caf', trim: '#fde047', weapon: 'staff', weaponCol: '#fde047' } },
-  { id: 'eclipse-queen', name: 'Eclipse Queen', rarity: 5, element: 'dark', desc: 'Huge slowing void blast', cost: 120, dmg: 110, cd: 1.3, range: 170, splash: 60, slow: 0.5, aura: '#a78bfa',
-    skill: { name: 'Total Eclipse', desc: 'x5 hit on every enemy and freezes them', cd: 12, r: 0, mult: 5, slow: 0.01, fx: 'eclipse', col: '#fde047' },
-    look: { skin: '#e9dff0', hair: '#1e1b4b', style: 'long', hat: 'crown', hatCol: '#fde047', outfit: '#2e1065', trim: '#fde047', weapon: 'orb', weaponCol: '#a78bfa', wings: '#312e81', halo: '#a78bfa' } },
-  { id: 'holy-king', name: 'Holy King', rarity: 5, element: 'light', desc: 'Royal strikes on the toughest', cost: 120, dmg: 130, cd: 0.9, range: 160, target: 'strong', aura: '#fbbf24',
-    skill: { name: 'Royal Decree', desc: 'x8 hit on the 3 toughest, +gold', cd: 10, r: 0, top: 3, mult: 8, gold: 30, fx: 'slash', col: '#facc15' },
-    look: { skin: '#f6d0b1', hair: '#fef3c7', style: 'short', hat: 'crown', hatCol: '#facc15', outfit: '#fffbeb', trim: '#ca8a04', weapon: 'greatsword', weaponCol: '#fef08a', cape: '#dc2626', beard: '#fef3c7' } },
-  { id: 'war-drummer', name: 'War Drummer', rarity: 1, element: 'fire', desc: 'Support: +20% damage nearby', cost: 30, max: 4, dmg: 0, cd: 1, range: 90, buff: { dmg: 0.2 }, aura: '#fde047',
-    look: { skin: '#8d5a3b', hair: '#1c1917', style: 'spiky', hat: 'band', hatCol: '#dc2626', outfit: '#b45309', trim: '#fde047', weapon: 'drum', weaponCol: '#dc2626' } },
-  { id: 'bard', name: 'Bard', rarity: 2, element: 'ice', desc: 'Support: +25% attack speed nearby', cost: 45, max: 3, dmg: 0, cd: 1, range: 90, buff: { spd: 0.25 }, aura: '#5eead4',
-    look: { skin: '#f6d0b1', hair: '#b45309', style: 'bob', hat: 'feather', hatCol: '#0d9488', outfit: '#0f766e', trim: '#ccfbf1', weapon: 'lute', weaponCol: '#d97706' } },
-  { id: 'songstress', name: 'Aurora Songstress', rarity: 4, element: 'ice', desc: 'Support: +25% dmg, +20% speed, +15% range nearby', cost: 100, max: 2, dmg: 0, cd: 1, range: 110, buff: { dmg: 0.25, spd: 0.2, rng: 0.15 }, aura: '#86efac',
-    skill: { name: 'Aurora Song', desc: 'allies nearby attack x2 speed for 4s', cd: 12, r: 0, mult: 0, haste: 4, fx: 'aurora' },
-    look: { skin: '#f6d0b1', hair: '#a7f3d0', style: 'long', outfit: '#ecfeff', trim: '#22d3ee', weapon: 'harp', weaponCol: '#facc15', wings: '#a5f3fc', halo: '#86efac' } },
-  { id: 'mason', name: 'Dwarf Mason', rarity: 3, element: 'ice', desc: 'Summoner: builds 2 road walls enemies must break', cost: 55, max: 3, dmg: 0, cd: 8, range: 110, walls: 2, aura: '#d97706',
-    skill: { name: 'Emergency Repairs', desc: 'repairs and refills their walls', cd: 12, r: 0, mult: 0, walls: true, fx: 'timber', col: '#a16207' },
-    look: { skin: '#c98f63', hair: '#b45309', style: 'short', hat: 'helm', hatCol: '#facc15', outfit: '#57534e', trim: '#f59e0b', weapon: 'hammer', weaponCol: '#a8a29e', beard: '#b45309' } },
-  { id: 'spirit-medium', name: 'Spirit Medium', rarity: 4, element: 'light', desc: 'Summoner: 2 spirit wisps fly out to strike', cost: 90, dmg: 30, cd: 0.8, range: 140, wisps: 2, aura: '#fb923c',
-    skill: { name: 'Spirit Parade', desc: '+3 wisps for 6s', cd: 10, r: 0, mult: 0, wisps: 3, wispT: 6, fx: 'wisps' },
-    look: { skin: '#e9dff0', hair: '#1f2937', style: 'bob', outfit: '#fef3c7', trim: '#ea580c', weapon: 'lantern', weaponCol: '#fdba74', halo: '#fdba74' } },
-  { id: 'fortune-teller', name: 'Fortune Teller', rarity: 4, element: 'thunder', desc: 'Support + gold: small dmg/speed aura, Golden Rain pays gold', cost: 100, max: 2, dmg: 0, cd: 1, range: 90, buff: { dmg: 0.08, spd: 0.08 }, aura: '#facc15',
-    skill: { name: 'Golden Rain', desc: 'allies nearby earn +3 gold per kill for 5s, +8 gold', cd: 12, r: 0, mult: 0, rich: { n: 3, t: 5 }, gold: 8, fx: 'coins', col: '#eab308' },
-    look: { skin: '#8d5a3b', hair: '#3b0764', style: 'long', hat: 'turban', hatCol: '#7e22ce', outfit: '#a16207', trim: '#fde047', weapon: 'orb', weaponCol: '#fde047' } },
-  { id: 'seal-champion', name: 'Moonseal Champion', moonWeight: 1, rarity: 5, element: 'fire', cost: 100, dmg: 125, cd: 0.9, range: 160, target: 'strong', desc: 'Drives a sphere of moonlight into the strongest enemy.', aura: '#38bdf8',
-    skill: { name: 'Moonseal Burst', icon: 'seal', desc: 'Marks the strongest enemy to take 30% more damage for 6s, then strikes it for ×5.5 attack damage. Defeating it releases a ×2.5 burst', cd: 10, r: 185, top: 1, expose: 0.3, duration: 6, mult: 5.5, sealBurst: { radius: 50, mult: 2.5 }, fx: 'moonseal', col: '#7dd3fc' },
-    look: { skin: '#c98f63', hair: '#eef2ff', style: 'long', hat: 'horns', hatCol: '#facc15', outfit: '#9f1239', trim: '#facc15', weapon: 'orb', weaponCol: '#38bdf8', cape: '#1e1b4b' } },
-  { id: 'raven-illusionist', name: 'Raven Illusionist', moonWeight: 4, rarity: 5, element: 'dark', cost: 95, dmg: 90, cd: 0.85, range: 150, desc: 'Traps enemies in a flock of illusory ravens.', aura: '#e65265',
-    skill: { name: 'Raven Nightmare', icon: 'clone', desc: 'Hits and stops up to 7 enemies for 2.4s (1.2s on bosses), then slows susceptible targets by 40% for 1.5s', cd: 10, r: 170, top: 7, mult: 2, stun: 2.4, afterSlow: 0.6, fx: 'ravens', col: '#e65265' },
-    look: { skin: '#e9dff0', hat: 'hood', hatCol: '#171926', outfit: '#20212c', trim: '#be123c', weapon: 'scythe', weaponCol: '#e65265', wings: '#171926', eyes: '#e11d48' } },
-  { id: 'voltstep', name: 'Voltstep Swordsman', moonWeight: 15, rarity: 4, element: 'thunder', cost: 85, dmg: 65, cd: 0.85, range: 160, desc: 'Strikes before the thunder is heard.', aura: '#60a5fa',
-    skill: { name: 'Arc Current', icon: 'spark', desc: 'Strikes up to 6 enemies for ×3.5 damage each, jumping up to 90 range between hits', cd: 8, r: 160, chain: 6, jump: 90, mult: 3.5, fx: 'chain', col: '#93c5fd' },
-    look: { skin: '#f6d0b1', hair: '#e11d48', style: 'bob', hat: 'band', hatCol: '#f8fafc', outfit: '#1e40af', trim: '#93c5fd', weapon: 'rapier', weaponCol: '#93c5fd', cape: '#facc15' } },
-  { id: 'sand-warden', name: 'Sand Warden', moonWeight: 30, rarity: 4, element: 'light', cost: 90, max: 2, dmg: 0, cd: 2, range: 130, walls: 3, wallHp: 1.5, desc: 'Raises barricades from desert sand.', aura: '#f4ba69',
-    skill: { name: 'Sand Bastion', icon: 'barrier', desc: 'Restores and replaces up to three sand barricades, each with 50% more HP than a standard wall', cd: 8, r: 130, walls: true, fx: 'sand', col: '#f4ba69' },
-    look: { skin: '#8d5a3b', hat: 'turban', hatCol: '#f5deb3', outfit: '#92400e', trim: '#f4ba69', weapon: 'staff', weaponCol: '#f4ba69', beard: '#292524' } },
-  { id: 'tide-reaver', name: 'Tide Reaver', moonWeight: 50, rarity: 3, element: 'ice', cost: 78, dmg: 32, cd: 0.95, range: 140, splash: 48, desc: 'A sea raider with a blade as heavy as an anchor.', aura: '#38bdf8',
-    skill: { name: 'Water Prison', icon: 'vortex', desc: 'Hits enemies around the lead target for ×2.5 damage and slows them by 55%', cd: 8, r: 150, area: 60, mult: 2.5, slow: 0.45, fx: 'waterPrison' },
-    look: { skin: '#c98f63', hair: '#0e7490', style: 'spiky', hat: 'band', hatCol: '#0f172a', outfit: '#155e75', trim: '#a5f3fc', weapon: 'greatsword', weaponCol: '#7dd3fc' } },
-  { id: 'plague-doctor', name: 'Plague Doctor', moonWeight: 80, rarity: 3, element: 'ice', cost: 74, dmg: 30, cd: 1.05, range: 135, desc: 'Fights sickness with a worse one.', aura: '#c084fc',
-    skill: { name: 'Poison Mist', icon: 'venom', desc: 'Poisons enemies in a cloud for 6s, dealing 85% of this unit’s attack damage per second through hit-count shields', cd: 9, r: 145, area: 62, poison: 0.85, duration: 6, fx: 'poisonMist' },
-    look: { skin: '#e7e5e4', hat: 'tophat', hatCol: '#27272a', outfit: '#3f3f46', trim: '#84cc16', weapon: 'flask', weaponCol: '#c084fc', face: 'beak' } },
-  { id: 'gale-dancer', name: 'Gale Dancer', moonWeight: 120, rarity: 3, element: 'light', cost: 72, dmg: 39, cd: 0.85, range: 165, desc: 'One sweep of the war fan cuts a path through a crowd.', aura: '#2dd4bf',
-    skill: { name: 'Wind Scythe', icon: 'wind', desc: 'Cuts a wide line toward the lead enemy for ×2.8 damage to every enemy in its path', cd: 8, r: 175, pierce: 26, mult: 2.8, fx: 'beam' },
-    look: { skin: '#f6d0b1', hair: '#fbbf24', style: 'buns', outfit: '#134e4a', trim: '#5eead4', weapon: 'fan', weaponCol: '#2dd4bf' } },
-  { id: 'earth-trapper', name: 'Earth Trapper', moonWeight: 160, rarity: 3, element: 'thunder', cost: 76, dmg: 42, cd: 1, range: 140, desc: 'Digs in ahead of the enemy and waits.', aura: '#e5ae65',
-    skill: { name: 'Underground Ambush', icon: 'trap', desc: 'Sets a trap ahead of the lead enemy. When crossed, deals ×3.6 damage and stops nearby enemies for 0.65s (half on bosses)', cd: 8, r: 155, trap: 48, mult: 3.6, stun: 0.65, fx: 'earthAmbush' },
-    look: { skin: '#c98f63', hair: '#78716c', style: 'spiky', hat: 'goggles', hatCol: '#44403c', outfit: '#4d7c0f', trim: '#e5ae65', weapon: 'pick', weaponCol: '#d6d3d1' } },
-  { id: 'shadow-broker', name: 'Shadow Broker', moonWeight: 220, rarity: 3, element: 'dark', cost: 72, max: 2, dmg: 0, cd: 3.5, range: 135, farm: 8, desc: 'Every shadow has a price, and this one collects.', aura: '#c4b5fd',
-    skill: { name: 'Shadow Bind', icon: 'bounty', desc: 'Stops up to 6 enemies for 1.4s (0.7s on bosses) and marks them for 7s. Each pays 7 extra gold on defeat', cd: 10, r: 145, top: 6, stun: 1.4, bounty: 7, duration: 7, fx: 'shadowBind', col: '#8172b1' },
-    look: { skin: '#e9dff0', hair: '#18181b', style: 'short', hat: 'tophat', hatCol: '#3b0764', outfit: '#27272a', trim: '#a78bfa', weapon: 'bag', weaponCol: '#8172b1', eyes: '#7c3aed' } },
-  { id: 'blade-juggler', name: 'Blade Juggler', moonWeight: 320, rarity: 3, element: 'fire', cost: 68, dmg: 26, cd: 0.7, range: 130, splash: 43, desc: 'Never seen with fewer than six knives in the air.', aura: '#fb7185',
-    skill: { name: 'Rising Blades', icon: 'shuriken', desc: 'Hits enemies in a wide forward fan for ×2.4 damage', cd: 7, r: 145, fan: 0.62, mult: 2.4, fx: 'blades' },
-    look: { skin: '#f6d0b1', hair: '#881337', style: 'bob', outfit: '#e11d48', trim: '#fecdd3', weapon: 'knives', weaponCol: '#e5e7eb' } },
-  { id: 'glacier-lancer', name: 'Glacier Lancer', desc: 'Boss hunter: long-range strikes on the toughest foe', rarity: 4, element: 'ice', cost: 95, dmg: 72, cd: 1, range: 170, target: 'strong', slow: 0.8, aura: '#7dd3fc',
-    skill: { name: 'Glacial Lance', desc: 'x5 hit + slow on the 3 toughest foes', cd: 10, r: 0, top: 3, mult: 5, slow: 0.5, fx: 'beam', col: '#38bdf8' },
-    look: { skin: '#f6d0b1', hat: 'plume', hatCol: '#e0f2fe', outfit: '#0c4a6e', trim: '#7dd3fc', weapon: 'spear', weaponCol: '#38bdf8', cape: '#0ea5e9' } },
-  { id: 'meteor-warlock', name: 'Meteor Warlock', desc: 'Molten blasts that splash a crowd', rarity: 4, element: 'fire', cost: 95, dmg: 80, cd: 1.5, range: 150, splash: 70, aura: '#f97316',
-    skill: { name: 'Meteor Shower', desc: 'x3 hit on the 6 toughest foes', cd: 10, r: 0, top: 6, mult: 3, fx: 'pillar', col: '#f97316' },
-    look: { skin: '#b45f4d', hair: '#1c1917', style: 'long', hat: 'horns', hatCol: '#292524', outfit: '#431407', trim: '#fb923c', weapon: 'staff', weaponCol: '#ef4444', eyes: '#dc2626' } },
-  { id: 'vampire-lord', name: 'Vampire Lord', desc: 'Summoner: 3 shadow bats swoop in to strike', rarity: 4, element: 'dark', cost: 90, dmg: 24, cd: 0.8, range: 150, wisps: 3, aura: '#a855f7',
-    skill: { name: 'Night Swarm', desc: 'x2 hit on foes in range, +3 bats for 6s', cd: 10, r: 150, mult: 2, wisps: 3, wispT: 6, fx: 'wisps' },
-    look: { skin: '#e9dff0', hair: '#18181b', style: 'short', outfit: '#1c1917', trim: '#dc2626', cape: '#7f1d1d', wings: '#3b0764', eyes: '#dc2626', fangs: true } },
+  squire, emberRogue, spearman, frostApprentice, berserker, arbalist, merchant, pyromancer, iceWitch, duelist,
+  alchemist, phoenixKnight, moonArcher, highPriestess, slinger, nightHunter, frostKnight, treasurer,
+  stormblade, sakuraDancer, abyssKnight, starSage, eclipseQueen, holyKing, warDrummer, bard, songstress,
+  mason, spiritMedium, fortuneTeller, sealChampion, ravenIllusionist, voltstep, sandWarden, tideReaver,
+  plagueDoctor, galeDancer, earthTrapper, shadowBroker, bladeJuggler, glacierLancer, meteorWarlock,
+  vampireLord,
 ];
 
 export const unitById = (id: string): Unit => {

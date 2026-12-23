@@ -19,10 +19,12 @@ Needs Node 22.18 or newer.
 - `src/game/`: the rules. No drawing, DOM, or saving, so they run in the browser and on a server.
   - `game.ts`: one run (`new Game({ map, profile })`, then `update(dt)`)
   - `progress.ts`: profile, stars, gacha, traits, upgrades
-  - `units.ts`, `maps.ts`, `config.ts`: the numbers
+  - `units/`: one file per hero (stats, skill, look), listed in `units.ts`
+  - `maps/`: one folder per map, `map.ts` for the stage and `enemies.ts` for its monsters, listed in `maps.ts`
+  - `config.ts`: the shared numbers
 - `src/draw/`: everything on the canvas, plus sound.
-  - `board.ts`: one frame of a run; `effects.ts`: particles, skills, banners; `scenery.ts`: map backdrops
-  - `figure.ts`: every hero and enemy, from the `look` in `units.ts` and `maps.ts`
+  - `board.ts`: one frame of a run; `effects.ts`: particles, skills, banners; `scenery/`: one backdrop per map
+  - `figure.ts`: every hero and enemy, from the `look` in `units/` and `maps/`
 - `src/app/`: the page. `play.tsx` picks a stage and team, `game-screen.tsx` plays it. For now this is a try-out mode: everything is unlocked and nothing is saved.
 - `test/legacy/`: the old game's rule files (commit `7397ca3`), kept only to compare against. Don't edit them.
 
