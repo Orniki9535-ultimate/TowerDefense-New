@@ -8,6 +8,7 @@ const dir = new URL('./legacy/', import.meta.url);
 const STUBS = `
   let ENEMY_SPR, lastRun = null;
   const fx = {}, resetFx = () => {}, updateFx = () => {}, burst = () => {}, ring = () => {}, skillFx = () => {},
+    RENAMED = { 'Sharp Claws': 'Sharp Blades', 'Quick Paws': 'Quick Hands' },
     floatText = () => {}, sfx = () => {}, showCards = () => {}, onRunEnd = r => { lastRun = r; };`;
 const BRIDGE = `({
   TOWERS, MAPS, UPGRADES, RARITY, TRAITS, save: () => save,
@@ -21,7 +22,7 @@ const BRIDGE = `({
   snapshot: () => ({
     gold, lives, wave, bossKills, picking, xp, lvl, cardsDue, rerolls, over, spawnQ, cd, frost, pop, kick,
     boon: [boon.dmg, boon.spd, boon.rng, boon.crit, boon.boss, boon.gold, boon.farm, boon.cap],
-    offer: picking ? offer.map(o => [o.b.name, CARD_TIERS.findIndex(t => t.m === o.tier.m), TOWERS[o.k].id]) : [],
+    offer: picking ? offer.map(o => [RENAMED[o.b.name] ?? o.b.name, CARD_TIERS.findIndex(t => t.m === o.tier.m), TOWERS[o.k].id]) : [],
     grid: grid.map(t => t && [TOWERS[t.t].id, t.lv, t.haste || 0, t.richT || 0, t.sk || 0, t.bf || { dmg: 0, spd: 0, rng: 0 }, (t.wisps || []).map(w => [w.x, w.y, w.cd, w.life])]),
     enemies: enemies.map(e => [e.kind, e.d, e.route, e.hp, e.max, e.v, e.slowT, e.slowK, e.t, e.mini, e.mad, e.shield, e.blinkCd, e.el, e.expose?.remaining, e.stun?.remaining, e.poison?.remaining, e.bounty?.remaining]),
     shots: shots.map(s => [s.x, s.y, s.dmg, s.gold, s.crit]),
