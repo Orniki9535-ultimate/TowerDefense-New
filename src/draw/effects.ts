@@ -1,7 +1,7 @@
 // Particles, floating text, rings, skill flashes, shake and the wave banner. Purely cosmetic.
 import { TAU, W } from '../game/config.ts';
 import type { Effects, Sound } from '../game/game.ts';
-import type { Point } from '../game/types.ts';
+import type { Point, Unit } from '../game/types.ts';
 import { tongue } from './figure.ts';
 import { sceneLine, sceneOval, sceneShape } from './scenery/helpers.ts';
 import { playSound } from './sound.ts';
@@ -14,6 +14,7 @@ const age = <T extends Timed>(list: T[], dt: number) => list.filter(o => (o.t +=
 export class EffectLayer implements Effects {
   off = false;                                      // while fast-forwarding after the tab was hidden
   muted = false;
+  onCast: (unit: Unit) => void = () => {};
   dim = 0; hurtT = 0; shakeT = 0;
   private parts: (Timed & { x: number; y: number; vx: number; vy: number; r: number })[] = [];
   private texts: (Timed & { x: number; y: number; text: string; size: number })[] = [];
@@ -22,6 +23,7 @@ export class EffectLayer implements Effects {
   private bannerNow: { text: string; color?: string; t: number } | null = null;
 
   sound(name: Sound) { if (!this.off && !this.muted) playSound(name); }
+  cast(unit: Unit) { if (!this.off) this.onCast(unit); }
   shake(s: number) { if (!this.off) this.shakeT = s; }
   hurt(s: number) { if (!this.off) this.hurtT = s; }
   banner(b: { text: string; color?: string } | null) { this.bannerNow = b && { ...b, t: 0 }; }

@@ -1,5 +1,6 @@
 // Draws a character from its Look with canvas paths, centered on 0,0 in a 56 x 56 box, facing the viewer.
 import type { Hat, Look, Weapon } from '../game/types.ts';
+import { ART } from './heroes/index.ts';
 
 type G = CanvasRenderingContext2D;
 type XY = [number, number];
@@ -37,7 +38,7 @@ export function flames(g: G, color: string, t = 0) {
 }
 
 // Held in the hand at (15, 11).
-const WEAPONS: Record<Weapon, (g: G, c: string) => void> = {
+export const WEAPONS: Record<Weapon, (g: G, c: string) => void> = {
   sword(g, c) { shape(g, poly([13, 7], [13, -9], [15.5, -14], [18, -9], [18, 7]), c); line(g, GLOW, 1, [15.5, -9], [15.5, 5]); rod(g, '#facc15', 2, [11, 8], [20, 8]); rod(g, WOOD, 2, [15.5, 9], [15.5, 14]); },
   rapier(g, c) { rod(g, c, 1.8, [15, 9], [23, -17]); shape(g, oval(15.5, 8, 4, 2.6, 0.3), '#facc15'); rod(g, WOOD, 2, [14.5, 10], [13, 14]); },
   greatsword(g, c) { shape(g, poly([12, 7], [13, -18], [17.5, -24], [22, -18], [21, 7]), c); line(g, GLOW, 1.4, [17.3, -18], [16.8, 4]); rod(g, '#44403c', 2.6, [10, 8], [23, 8]); rod(g, WOOD, 2.4, [16.5, 9], [16.5, 17]); },
@@ -205,6 +206,7 @@ function knight(g: G, l: Look) {
 
 // `flame` = false leaves the burning aura out, for callers that animate it themselves.
 export function drawFigure(g: G, l: Look, flame = true) {
+  const art = ART.get(l); if (art) return art(g);
   g.save();
   g.lineWidth = 1.6; g.strokeStyle = OUTLINE; g.lineJoin = g.lineCap = 'round';
   if (l.flame && flame) flames(g, l.flame);

@@ -17,7 +17,7 @@ export interface Skill {
   poison?: number; pierce?: number; trap?: number; bounty?: number; fan?: number;
 }
 
-// What a character is drawn from; see src/draw/figure.ts.
+// What a character is drawn from; see src/draw/figure.ts. Heroes with their own art in src/draw/heroes/ use that instead.
 export type Hat = 'wizard' | 'hood' | 'helm' | 'plume' | 'horned' | 'horns' | 'crown' | 'band' | 'feather' | 'goggles' | 'tophat' | 'turban'
   | 'nemes' | 'fin' | 'mushroom' | 'leaves';
 export type Weapon = 'sword' | 'rapier' | 'greatsword' | 'daggers' | 'knives' | 'spear' | 'axe' | 'hammer' | 'club' | 'pick' | 'scythe' | 'bow'

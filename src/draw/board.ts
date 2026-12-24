@@ -8,7 +8,7 @@ import { DECOR, LIFE } from './scenery.ts';
 import { ELEMENT_INFO, STATUS, TRAP_ICON, type StatusId } from './status.ts';
 
 type G = CanvasRenderingContext2D;
-const BOX = FIGURE_SIZE + 4;
+const BOX = FIGURE_SIZE + 4, ROOM = 1.25;           // sprites get spare room around the box, for wings and tall weapons
 const disc = (g: G, x: number, y: number, r: number, color: string) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 const bar = (g: G, x: number, y: number, w: number, h: number, k: number, color: string) => {
   g.fillStyle = 'rgba(20,20,20,.7)'; g.beginPath(); g.roundRect(x - w / 2, y, w, h, h / 2); g.fill();
@@ -49,13 +49,16 @@ function spriteOf(look: Look) {
   let pair = sprites.get(look);
   if (!pair) sprites.set(look, pair = [false, true].map(flash => {
     const c = document.createElement('canvas'), g = c.getContext('2d')!;
-    c.width = c.height = BOX * 3; g.scale(3, 3); g.translate(BOX / 2, BOX / 2);
+    c.width = c.height = BOX * ROOM * 3; g.scale(3, 3); g.translate(BOX * ROOM / 2, BOX * ROOM / 2);
     drawFigure(g, look, false);
     if (flash) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-BOX, -BOX, BOX * 2, BOX * 2); }
     return c;
   }));
   return pair;
 }
+
+// Draws a sprite so that its box, not the spare room, fills x, y, w, h.
+const stamp = (g: G, c: HTMLCanvasElement, x: number, y: number, w: number, h: number) => g.drawImage(c, x - w * (ROOM - 1) / 2, y - h * (ROOM - 1) / 2, w * ROOM, h * ROOM);
 
 export const heroStatuses = (tw: Tower, frost: number): StatusId[] => [
   ...(frost > 0 ? ['freeze' as const] : []),
@@ -156,7 +159,7 @@ export class BoardView {
       const s = 46 * (1 + Math.sin(game.pop[i] * Math.PI) * 0.35), bob = Math.sin(now * 3 + i) - game.kick[i] * 2.5;
       const burn = unit.look.flame;
       if (burn) { g.save(); g.translate(x, y - 1); g.scale(46 / BOX, 46 / BOX); flames(g, burn, this.calm ? 0 : now + i); g.restore(); }
-      g.drawImage(spriteOf(unit.look)[0], x - s / 2, y - s / 2 - 1 + bob, s, s);
+      stamp(g, spriteOf(unit.look)[0], x - s / 2, y - s / 2 - 1 + bob, s, s);
       if (burn && game.kick[i] > 0) this.swing(x, y, 1 - game.kick[i], burn);
       if (game.frost[i] > 0) {
         g.globalAlpha = Math.min(1, game.frost[i] * 2); g.fillStyle = 'rgba(186,230,253,.6)'; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2;
@@ -232,7 +235,7 @@ export class BoardView {
         g.globalAlpha = 0.75 + 0.25 * Math.sin(now * 4 + e.ph); g.fillStyle = glow; g.beginPath(); g.arc(x, mid, r, 0, TAU); g.fill(); g.globalAlpha = 1;
       }
       if (e.mad) { g.fillStyle = `rgba(239,68,68,${0.3 + 0.15 * Math.sin(now * 12)})`; g.beginPath(); g.ellipse(x, mid, w * 0.55, h * 0.5, 0, 0, TAU); g.fill(); }
-      g.drawImage(spriteOf(e.type.look)[e.flash > 0 ? 1 : 0], x - w / 2, top, w, h);
+      stamp(g, spriteOf(e.type.look)[e.flash > 0 ? 1 : 0], x - w / 2, top, w, h);
       if (e.slowT > 0) { g.fillStyle = 'rgba(125,211,252,.4)'; g.beginPath(); g.ellipse(x, mid, w * 0.38, h * 0.42, 0, 0, TAU); g.fill(); }
       return { e, x, by: Math.max(3, top - (e.role === 'boss' ? 7 : 3)), bw: Math.max(28, size * 0.75) };
     });

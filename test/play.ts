@@ -35,7 +35,7 @@ function play(seed: number, map: GameMap, seconds: number, rich: boolean, compar
   const old = compare ? loadLegacy(profile, seeded(seed + 1000), NOW) : null;
   old?.start(map.id, difficulty, rich ? 60000 : 0);
   const quiet = () => {};
-  const fx: Effects = { burst: quiet, floatText: quiet, ring: quiet, shake: quiet, hurt: quiet, banner: quiet, sound: quiet,
+  const fx: Effects = { burst: quiet, floatText: quiet, ring: quiet, cast: quiet, shake: quiet, hurt: quiet, banner: quiet, sound: quiet,
     skill: kind => seenSkills.add(kind) };
   const game: Game = new Game({ map, profile, difficulty, rng: seeded(seed + 1000), now: NOW, fx });
   if (rich) game.gold = 60000;

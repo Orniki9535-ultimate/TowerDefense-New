@@ -19,13 +19,14 @@ export interface Effects {
   floatText(x: number, y: number, text: string | number, color?: string, size?: number): void;
   ring(x: number, y: number, color: string): void;
   skill(kind: string, x: number, y: number, r: number, points: Point[], color: string): void;
+  cast(unit: Unit): void;                           // a hero's skill went off
   shake(seconds: number): void;
   hurt(seconds: number): void;
   banner(b: { text: string; color?: string } | null): void;
   sound(name: Sound): void;
 }
 const noop = () => {};
-const NO_EFFECTS: Effects = { burst: noop, floatText: noop, ring: noop, skill: noop, shake: noop, hurt: noop, banner: noop, sound: noop };
+const NO_EFFECTS: Effects = { burst: noop, floatText: noop, ring: noop, skill: noop, cast: noop, shake: noop, hurt: noop, banner: noop, sound: noop };
 
 interface Route { path: Point[]; segments: number[]; length: number }
 interface Wisp { x: number; y: number; cd: number; life: number; ph: number }
@@ -562,7 +563,7 @@ export class Game {
     tw.haste -= dt; tw.richT -= dt;
     if (this.frost[i] <= 0) {                       // frozen towers' wisps and skills wait too
       if (unit.wisps) this.updateWisps(tw, i, dt);
-      if (unit.skill && (tw.sk += dt) >= unit.skill.cd && this.cast(tw, i)) tw.sk = 0;
+      if (unit.skill && (tw.sk += dt) >= unit.skill.cd && this.cast(tw, i)) { tw.sk = 0; this.fx.cast(unit); }
     }
     if (unit.buff || unit.wisps || (this.cd[i] -= dt) > 0) return;
     if (unit.walls) { if (this.wallsOf(tw).length < unit.walls) this.placeWall(tw, i); this.cd[i] = unit.cd; return; }
