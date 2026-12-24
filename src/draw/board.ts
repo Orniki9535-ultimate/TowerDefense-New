@@ -3,7 +3,7 @@ import { H, N, TAU, W } from '../game/config.ts';
 import { center, roadCells, type Enemy, type Game, type Tower } from '../game/game.ts';
 import type { GameMap, Look, Point } from '../game/types.ts';
 import type { EffectLayer } from './effects.ts';
-import { FIGURE_SIZE, drawFigure } from './figure.ts';
+import { FIGURE_SIZE, drawFigure, flames, tongue } from './figure.ts';
 import { DECOR, LIFE } from './scenery.ts';
 import { ELEMENT_INFO, STATUS, TRAP_ICON, type StatusId } from './status.ts';
 
@@ -50,7 +50,7 @@ function spriteOf(look: Look) {
   if (!pair) sprites.set(look, pair = [false, true].map(flash => {
     const c = document.createElement('canvas'), g = c.getContext('2d')!;
     c.width = c.height = BOX * 3; g.scale(3, 3); g.translate(BOX / 2, BOX / 2);
-    drawFigure(g, look);
+    drawFigure(g, look, false);
     if (flash) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-BOX, -BOX, BOX * 2, BOX * 2); }
     return c;
   }));
@@ -154,7 +154,10 @@ export class BoardView {
       }
       g.fillStyle = unit.aura + '88'; g.beginPath(); g.ellipse(x, y + 16, 14, 4, 0, 0, TAU); g.fill();
       const s = 46 * (1 + Math.sin(game.pop[i] * Math.PI) * 0.35), bob = Math.sin(now * 3 + i) - game.kick[i] * 2.5;
+      const burn = unit.look.flame;
+      if (burn) { g.save(); g.translate(x, y - 1); g.scale(46 / BOX, 46 / BOX); flames(g, burn, this.calm ? 0 : now + i); g.restore(); }
       g.drawImage(spriteOf(unit.look)[0], x - s / 2, y - s / 2 - 1 + bob, s, s);
+      if (burn && game.kick[i] > 0) this.swing(x, y, 1 - game.kick[i], burn);
       if (game.frost[i] > 0) {
         g.globalAlpha = Math.min(1, game.frost[i] * 2); g.fillStyle = 'rgba(186,230,253,.6)'; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2;
         g.beginPath(); g.roundRect(x - 18, y - 20, 36, 38, 8); g.fill(); g.stroke(); g.globalAlpha = 1;
@@ -168,6 +171,14 @@ export class BoardView {
       g.fillStyle = '#1f2937'; g.font = '800 10px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(lv + 1), x + 13, y + 13.5);
     }
     game.grid.forEach((tw, i) => { if (tw) { const [x, y] = center(i); this.icons(heroStatuses(tw, game.frost[i]), x, Math.min(H - 7, y + 24), 13); } });
+  }
+
+  // A crescent swept around a hero whose attack just went off.
+  private swing(x: number, y: number, k: number, color: string) {
+    const { g } = this;
+    g.save(); g.translate(x, y); g.rotate(-2.4 + k * 2.6); g.globalAlpha = 1 - k * k;
+    for (const [c, w] of [['#120a22', 13], [color, 9], ['#f3e8ff', 3.5]] as const) { g.fillStyle = c; g.beginPath(); g.arc(0, 0, 27, -1.1, 1.1); g.quadraticCurveTo(27 - w * 1.4, 0, 27 * Math.cos(1.1), -27 * Math.sin(1.1)); g.fill(); }
+    g.restore();
   }
 
   // Dim everything outside the selected hero's range.
@@ -199,7 +210,13 @@ export class BoardView {
   }
   private shots() {
     const { g } = this;
-    for (const s of this.game.shots) { g.globalAlpha = 0.35; disc(g, s.x, s.y, s.size * 2, s.color); g.globalAlpha = 1; disc(g, s.x, s.y, s.size, s.color); disc(g, s.x, s.y, s.size * 0.45, '#fff'); }
+    for (const s of this.game.shots) {
+      if (s.flame) {                                // a bolt of flame, trailing away from its target
+        const [tx, ty] = this.game.enemyPos(s.target);
+        g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(ty - s.y, tx - s.x) - Math.PI / 2); tongue(g, s.flame, 0, 0, s.size * 1.5, s.size * 5); g.restore(); continue;
+      }
+      g.globalAlpha = 0.35; disc(g, s.x, s.y, s.size * 2, s.color); g.globalAlpha = 1; disc(g, s.x, s.y, s.size, s.color); disc(g, s.x, s.y, s.size * 0.45, '#fff');
+    }
   }
 
   private enemies() {

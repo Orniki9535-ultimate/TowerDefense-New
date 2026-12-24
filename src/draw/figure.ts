@@ -6,7 +6,7 @@ type XY = [number, number];
 type Path = (g: G) => void;
 
 export const FIGURE_SIZE = 56;
-const OUTLINE = '#2b1d14', TAU = Math.PI * 2, SIDES = [-1, 1];
+const OUTLINE = '#2b1d14', VOID = '#120a22', TAU = Math.PI * 2, SIDES = [-1, 1];
 
 const shape = (g: G, path: Path, fill: string, outline = true) => {
   g.beginPath(); path(g); g.fillStyle = fill; g.fill(); if (outline) g.stroke();
@@ -20,6 +20,21 @@ const oval = (x: number, y: number, rx: number, ry = rx, rot = 0): Path => g => 
 const poly = (...pts: XY[]): Path => g => { pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
 const svg = (g: G, d: string, fill: string, outline = true) => { const p = new Path2D(d); g.fillStyle = fill; g.fill(p); if (outline) g.stroke(p); };
 const GLOW = 'rgba(255,255,255,.75)', SHADE = 'rgba(0,0,0,.16)', WOOD = '#8b5a2b';
+
+// A tongue of shadow flame standing on x, y: dark outside, burning inside.
+export function tongue(g: G, color: string, x: number, y: number, w: number, h: number, lean = 0) {
+  for (const [c, k] of [[VOID, 1], [color, 0.72], ['#f0d9ff', 0.32]] as const) {
+    g.fillStyle = c; g.beginPath(); g.moveTo(x - w * k, y); g.quadraticCurveTo(x - w * k, y - h * k * 0.5, x + lean * k, y - h * k);
+    g.quadraticCurveTo(x + w * k * 0.4, y - h * k * 0.55, x + w * k, y); g.quadraticCurveTo(x, y + w * k * 0.9, x - w * k, y); g.fill();
+  }
+}
+// The aura behind a figure at time t, in the figure's own coordinates.
+export function flames(g: G, color: string, t = 0) {
+  g.save(); g.globalAlpha *= 0.85;
+  for (let i = 0; i < 8; i++) tongue(g, color, -24.5 + i * 7, 23 - (i % 2) * 3, 4.8, 20 + Math.abs(i - 3.5) * 6 + Math.sin(t * 7 + i * 2.1) * 5, Math.sin(t * 5 + i * 1.7) * 3);
+  for (let i = 0; i < 6; i++) { const k = (t * 0.7 + i * 0.37) % 1; g.globalAlpha = (1 - k) * 0.9; g.fillStyle = color; g.fillRect((i * 11) % 54 - 27 + Math.sin(t * 3 + i) * 2, 14 - k * 40, 2.2, 2.2); }
+  g.restore();
+}
 
 // Held in the hand at (15, 11).
 const WEAPONS: Record<Weapon, (g: G, c: string) => void> = {
@@ -47,6 +62,14 @@ const WEAPONS: Record<Weapon, (g: G, c: string) => void> = {
   harp(g, c) { for (const x of [13, 16, 19]) line(g, '#f8fafc', 1, [x, -9], [x, 13]); rod(g, c, 2.6, [10, 16], [10, -10], [16, -7], [24, -12], [22, 3], [10, 16]); },
   lantern(g, c) { rod(g, WOOD, 2, [12, 12], [18, -9], [21, -5]); g.save(); g.globalAlpha = 0.35; shape(g, oval(21, 3, 9), c, false); g.restore(); shape(g, h => h.roundRect(17, -3, 8, 11, 2.5), c); shape(g, oval(21, 3, 2.4, 3.2), '#fffbeb', false); rod(g, OUTLINE, 1, [16.5, -3], [25.5, -3]); },
   shield(g, c) { svg(g, 'M9 -2L18 -5L27 -2V7C27 14 22 18 18 20C14 18 9 14 9 7Z', c); svg(g, 'M18 -1V15C22 13 24 10 24 6V1Z', SHADE, false); shape(g, oval(18, 6, 2.6), '#facc15'); },
+  // In the other hand: the level badge covers the lower right of a hero on the board.
+  voidblade(g, c) {
+    g.save(); g.translate(-18.5, 13); g.rotate(-0.2); g.scale(0.92, 0.92); g.strokeStyle = VOID;
+    svg(g, 'M-4.6 -3L-5.6 -28L0 -41L5.6 -28L4.6 -3Z', c); svg(g, 'M-2 -3L-2.4 -27L0 -33L2.4 -27L2 -3Z', '#24133f', false);
+    svg(g, 'M-4.6 -3L-5.6 -28L0 -41L-3.4 -27L-2.8 -3Z', '#f3e8ff', false);
+    svg(g, 'M-9.5 -7L-7 -1L0 1.5L7 -1L9.5 -7L4 -4.5H-4Z', '#8d7bb8'); line(g, VOID, 4.4, [0, 1], [0, 10]); line(g, '#6d28d9', 2, [0, 2], [0, 9]);
+    shape(g, oval(0, 4, 3.4, 3), '#3d3160'); shape(g, poly([-2.4, 10], [0, 7.6], [2.4, 10], [0, 13]), '#8d7bb8'); g.restore();
+  },
 };
 
 // Drawn over the head: a circle of radius 13 at (0, -5).
@@ -144,12 +167,50 @@ function golem(g: G, l: Look) {
   line(g, OUTLINE, 2, [-4, 3], [4, 3]);
 }
 
-export function drawFigure(g: G, l: Look) {
+// Everything is hidden under plate: tattered cape, layered armor, and a horned helm with only a lit visor inside.
+function knight(g: G, l: Look) {
+  const metal = l.skin, plate = l.outfit;
+  g.strokeStyle = VOID; g.lineWidth = 1.3;            // finer than usual, or the plates blur together on the board
+  svg(g, 'M-9 3C-19 7 -24 14 -28 25L-22 22L-19 28L-14 23L-8 27L0 23L8 27L14 23L19 28L22 21L28 24C25 14 19 7 9 3Z', l.cape!);
+  for (const s of SIDES) { line(g, l.trim, 1, [s * 14, 11], [s * 19, 26]); line(g, 'rgba(0,0,0,.3)', 2, [s * 11, 12], [s * 13.5, 22]); }
+  for (const s of SIDES) {
+    shape(g, poly([s * 1, 15], [s * 8, 15], [s * 10.5, 25], [s * 1.5, 25]), plate);
+    shape(g, poly([s * 2.5, 19], [s * 5.5, 16], [s * 8.5, 19], [s * 6, 23.5]), metal);
+  }
+  for (const s of SIDES) { shape(g, oval(s * 13, 11, 3.4, 5, -s * 0.4), plate); shape(g, poly([s * 11.5, 11], [s * 18, 9.5], [s * 17, 16.5], [s * 12.5, 16.5]), metal); }
+  svg(g, 'M-9 4L-9 13L-6 18H6L9 13L9 4Z', plate);
+  for (const s of SIDES) shape(g, poly([s * 1, 14], [s * 8, 13], [s * 10, 20], [s * 4, 21]), l.hatCol!);
+  svg(g, 'M-7.5 6L0 9L7.5 6L6 12L0 15.5L-6 12Z', metal); svg(g, 'M0 9L7.5 6L6 12L0 15.5Z', 'rgba(0,0,0,.28)', false);
+  shape(g, poly([-2.6, 15], [0, 12.4], [2.6, 15], [0, 22]), l.trim);
+  for (const s of SIDES) {
+    shape(g, poly([s * 7, 9], [s * 17, 8], [s * 14, 13], [s * 8, 12]), l.hatCol!);
+    shape(g, poly([s * 5, 6], [s * 11, 1], [s * 22, 0], [s * 18, 8.5], [s * 8, 10]), plate); line(g, metal, 1.5, [s * 9, 8], [s * 17, 7], [s * 20.5, 1.6]);
+  }
+  for (const s of SIDES) {
+    svg(g, `M${s * 8} -13C${s * 14} -14 ${s * 17} -19 ${s * 13} -29C${s * 22} -23 ${s * 21} -9 ${s * 11} -5Z`, metal);
+    line(g, 'rgba(255,255,255,.35)', 1.1, [s * 16.6, -22], [s * 17.6, -17], [s * 15, -12]);
+    shape(g, poly([s * 11, -4], [s * 17, -1], [s * 11, 5]), metal);
+  }
+  svg(g, 'M-13 -3C-14 -21 14 -21 13 -3L10 4.5L0 11L-10 4.5Z', l.hatCol!); svg(g, 'M0 -16C9 -16 14 -11 13 -3L10 4.5L0 11Z', 'rgba(0,0,0,.2)', false);
+  svg(g, 'M-11 -5.5L0 -1L11 -5.5L9.5 3L0 8L-9.5 3Z', '#0b0616', false);
+  for (const s of SIDES) {
+    const eye = poly([s * 1.4, 2], [s * 10, -4], [s * 9, 1.8], [s * 3.6, 4.4]);
+    g.save(); g.globalAlpha *= 0.4; shape(g, oval(s * 5.6, 0.5, 5.4, 3.6, -s * 0.5), l.eyes!, false); g.restore();
+    shape(g, eye, l.eyes!, false); line(g, '#fff', 1, [s * 4, 1.8], [s * 7.6, -0.6]);
+  }
+  svg(g, 'M-7.5 4.6L0 5L7.5 4.6L0 11Z', metal);
+  svg(g, 'M-12.8 -7L-3 -4.5L0 1L3 -4.5L12.8 -7L11 -3L0 3.4L-11 -3Z', metal);
+  shape(g, poly([-2.8, -11], [0, -27], [2.8, -11], [0, -2]), metal); shape(g, poly([0, -26], [2.6, -11], [0, -3]), 'rgba(0,0,0,.25)', false);
+}
+
+// `flame` = false leaves the burning aura out, for callers that animate it themselves.
+export function drawFigure(g: G, l: Look, flame = true) {
   g.save();
   g.lineWidth = 1.6; g.strokeStyle = OUTLINE; g.lineJoin = g.lineCap = 'round';
+  if (l.flame && flame) flames(g, l.flame);
   if (l.wings) wings(g, l.wings);
   if (l.halo) { g.save(); g.strokeStyle = l.halo; g.lineWidth = 2; g.beginPath(); g.arc(0, -5, 19, 0, TAU); g.stroke(); g.restore(); }
-  (l.shape === 'ghost' ? ghost : l.shape === 'golem' ? golem : person)(g, l);
+  (l.shape === 'ghost' ? ghost : l.shape === 'golem' ? golem : l.shape === 'knight' ? knight : person)(g, l);
   if (l.hat) HATS[l.hat](g, l.hatCol!, l.trim);
   if (l.weapon) WEAPONS[l.weapon](g, l.weaponCol!);
   g.restore();

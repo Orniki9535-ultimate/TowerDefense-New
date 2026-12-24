@@ -21,14 +21,15 @@ export interface Skill {
 export type Hat = 'wizard' | 'hood' | 'helm' | 'plume' | 'horned' | 'horns' | 'crown' | 'band' | 'feather' | 'goggles' | 'tophat' | 'turban'
   | 'nemes' | 'fin' | 'mushroom' | 'leaves';
 export type Weapon = 'sword' | 'rapier' | 'greatsword' | 'daggers' | 'knives' | 'spear' | 'axe' | 'hammer' | 'club' | 'pick' | 'scythe' | 'bow'
-  | 'crossbow' | 'sling' | 'staff' | 'orb' | 'flask' | 'bag' | 'fan' | 'drum' | 'lute' | 'harp' | 'lantern' | 'shield';
+  | 'crossbow' | 'sling' | 'staff' | 'orb' | 'flask' | 'bag' | 'fan' | 'drum' | 'lute' | 'harp' | 'lantern' | 'shield' | 'voidblade';
 export interface Look {
-  shape?: 'ghost' | 'golem';                        // default: a chibi person
+  shape?: 'ghost' | 'golem' | 'knight';             // default: a chibi person; knight = full plate and horned helm, skin is its metal
   face?: 'evil' | 'skull' | 'visor' | 'bandage' | 'beak';
   skin: string; outfit: string; trim: string; eyes?: string;
   hair?: string; style?: 'short' | 'spiky' | 'bob' | 'long' | 'buns';
   hat?: Hat; hatCol?: string; weapon?: Weapon; weaponCol?: string;
   beard?: string; cape?: string; wings?: string; halo?: string; ears?: boolean; fangs?: boolean;
+  flame?: string;                                   // burning aura; its shots and swings burn too
 }
 
 export interface Unit {

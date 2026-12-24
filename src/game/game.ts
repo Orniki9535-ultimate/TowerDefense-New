@@ -47,7 +47,7 @@ export interface Enemy extends Partial<Record<StatusKey, Status>> {
   mad: boolean; flash: number; ph: number;
 }
 interface Strike { dmg: number; color: string; element?: Element; slow?: number; gold?: number; crit?: boolean; direct?: boolean; sealBlast?: boolean }
-export interface Shot extends Strike { x: number; y: number; target: Enemy; splash?: number; size: number; done?: boolean }
+export interface Shot extends Strike { x: number; y: number; target: Enemy; splash?: number; size: number; flame?: string; done?: boolean }
 export interface Wall { d: number; route: number; hp: number; max: number; owner: Tower }
 export interface Trap { d: number; route: number; radius: number; strike: Strike; remaining: number; fx: string; stun?: number; owner: Tower }
 type Boon = Record<BoonStat, number> & { capOf: Record<string, number>; taken: Record<string, number[]> };
@@ -577,7 +577,7 @@ export class Game {
     }
     if (!target) return;
     const crit = this.rng() < (tr.crit || 0) + this.boon.crit, s = this.strike(tw, 1, unit.slow);
-    this.shots.push({ ...s, dmg: s.dmg * (crit ? 2 : 1), crit, x: at[0], y: at[1] - 6, target, splash: unit.splash, size: 3 + tw.lv * 0.6 + (unit.splash ? 2 : 0) });
+    this.shots.push({ ...s, dmg: s.dmg * (crit ? 2 : 1), crit, x: at[0], y: at[1] - 6, target, splash: unit.splash, size: 3 + tw.lv * 0.6 + (unit.splash ? 2 : 0), flame: unit.look.flame });
     this.cd[i] = this.cooldownOf(tw); this.kick[i] = 1; this.fx.sound('shoot');
   }
 
@@ -589,7 +589,7 @@ export class Game {
       if (dist > step + 6) { s.x += dx / dist * step; s.y += dy / dist * step; continue; }
       s.done = true;
       if (!s.splash) { this.hit(s.target, s); continue; }
-      this.fx.ring(x, y, s.color);
+      if (s.flame) this.fx.skill('flameHit', x, y, s.splash, [], s.flame); else this.fx.ring(x, y, s.color);
       for (const o of this.enemies) if (o.hp > 0 && distance(this.enemyPos(o), [x, y]) < s.splash) this.hit(o, s);
     }
     this.shots = this.shots.filter(s => !s.done);
