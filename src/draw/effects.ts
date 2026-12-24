@@ -1,7 +1,8 @@
 // Particles, floating text, rings, skill flashes, shake and the wave banner. Purely cosmetic.
 import { TAU, W } from '../game/config.ts';
 import type { Effects, Sound } from '../game/game.ts';
-import type { Point } from '../game/types.ts';
+import type { Point, Unit } from '../game/types.ts';
+import { tongue } from './figure.ts';
 import { sceneLine, sceneOval, sceneShape } from './scenery/helpers.ts';
 import { playSound } from './sound.ts';
 
@@ -13,6 +14,7 @@ const age = <T extends Timed>(list: T[], dt: number) => list.filter(o => (o.t +=
 export class EffectLayer implements Effects {
   off = false;                                      // while fast-forwarding after the tab was hidden
   muted = false;
+  onCast: (unit: Unit) => void = () => {};
   dim = 0; hurtT = 0; shakeT = 0;
   private parts: (Timed & { x: number; y: number; vx: number; vy: number; r: number })[] = [];
   private texts: (Timed & { x: number; y: number; text: string; size: number })[] = [];
@@ -21,6 +23,7 @@ export class EffectLayer implements Effects {
   private bannerNow: { text: string; color?: string; t: number } | null = null;
 
   sound(name: Sound) { if (!this.off && !this.muted) playSound(name); }
+  cast(unit: Unit) { if (!this.off) this.onCast(unit); }
   shake(s: number) { if (!this.off) this.shakeT = s; }
   hurt(s: number) { if (!this.off) this.hurtT = s; }
   banner(b: { text: string; color?: string } | null) { this.bannerNow = b && { ...b, t: 0 }; }
@@ -56,7 +59,7 @@ export class EffectLayer implements Effects {
       }
       points = p;
     }
-    this.skills.push({ kind, x, y, r, points, color, t: 0, life: kind === 'eclipse' || kind === 'poisonMist' ? 0.7 : 0.5 });
+    this.skills.push({ kind, x, y, r, points, color, t: 0, life: kind === 'eclipse' || kind === 'poisonMist' || kind === 'blackFlame' ? 0.7 : 0.5 });
   }
 
   update(dt: number) {
@@ -105,6 +108,15 @@ export class EffectLayer implements Effects {
 // Each draws a skill at progress k (0..1); stroke and fill start out in the skill's color.
 const SKILLS: Record<string, (g: G, s: SkillFx, k: number) => void> = {
   nova(g, s, k) { g.lineWidth = 10 * (1 - k) + 2; g.beginPath(); g.arc(s.x, s.y, s.r * Math.min(1, k * 1.6), 0, TAU); g.stroke(); },
+  // A wall of shadow flame racing outward, and a pyre on every enemy it caught.
+  blackFlame(g, s, k) {
+    const out = 1 - (1 - k) ** 3, r = s.r * out, n = Math.round(s.r / 6), h = 10 + s.r * 0.16;
+    g.globalAlpha = (1 - k) * 0.4; g.fillStyle = '#120a22'; g.beginPath(); g.arc(s.x, s.y, r, 0, TAU); g.fill();
+    g.globalAlpha = 1 - k; g.lineWidth = 6 * (1 - k) + 1; g.beginPath(); g.arc(s.x, s.y, r, 0, TAU); g.stroke();
+    for (let i = 0; i < n; i++) { const a = i * TAU / n; tongue(g, s.color, s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, h * 0.28, h * (0.75 + (i * 7 % 5) * 0.12) * (1 - k * 0.5), Math.cos(a) * 5); }
+    for (const [x, y] of s.points) for (const d of [-7, 7, 0]) tongue(g, s.color, x + d, y + 12, 6, (d ? 26 : 42) * Math.sin(Math.min(1, k * 1.6 + 0.2) * Math.PI * 0.8), d * 0.4);
+  },
+  flameHit(g, s, k) { SKILLS.blackFlame(g, s, k); },
   beam(g, s, k) { g.lineWidth = 7 * (1 - k) + 1; for (const [x, y] of s.points) { g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(x, y); g.stroke(); } },
   chain(g, s) { g.lineWidth = 3; g.beginPath(); s.points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); },
   pillar(g, s, k) { const w = 10 * (1 - k) + 2, h = 200 * (1 - k * 0.5); for (const [x, y] of s.points) g.fillRect(x - w / 2, y - h, w, h); },

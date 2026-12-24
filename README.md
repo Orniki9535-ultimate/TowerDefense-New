@@ -24,7 +24,9 @@ Needs Node 22.18 or newer.
   - `config.ts`: the shared numbers
 - `src/draw/`: everything on the canvas, plus sound.
   - `board.ts`: one frame of a run; `effects.ts`: particles, skills, banners; `scenery/`: one backdrop per map
-  - `figure.ts`: every hero and enemy, from the `look` in `units/` and `maps/`
+  - `figure.ts`: every enemy, and any hero without its own art, from the `look` in `units/` and `maps/`
+  - `heroes/`: the heroes' own art. `wardrobe.ts` has one spec per hero (hair, hat, outfit, weapon, aura), `secret.ts` the four Secret heroes, `brush.ts` the drawing tools. Edit a hero's appearance here, not in its `look`; Abyss Knight is the exception and lives in `figure.ts`.
+  - `cutscene/`: the ultimates. `scenes.ts` and `secret-scenes.ts` have one scene per Mythic and Secret hero, `rig.ts` their poses over time, `splash.ts` the splash art and skill name. Loaded only when a run starts.
 - `src/app/`: the page. `play.tsx` picks a stage and team, `game-screen.tsx` plays it. For now this is a try-out mode: everything is unlocked and nothing is saved.
 - `test/legacy/`: the old game's rule files (commit `7397ca3`), kept only to compare against. Don't edit them.
 

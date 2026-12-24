@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { BoardView, heroStatuses } from '../draw/board.ts';
 import { EffectLayer } from '../draw/effects.ts';
 import { playSound, unlockAudio } from '../draw/sound.ts';
@@ -11,11 +11,11 @@ import { Game, type Offer, type Tower } from '../game/game.ts';
 import type { Profile } from '../game/progress.ts';
 import type { GameMap, Unit } from '../game/types.ts';
 import { unitById } from '../game/units.ts';
+import { claimCutscene, store, stored } from './cutscene-rule.ts';
+import { Cutscene, CutsceneSetting, preloadCutscenes } from './cutscene.tsx';
 import { Figure } from './figure.tsx';
 
 const SPEEDS = [1, 1.5, 2];
-const stored = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
-const store = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* private mode: just not remembered */ } };
 const percent = (v: number) => '+' + Math.round(v * 100) + '%';
 
 const CARD_ICONS: Record<string, string> = {
@@ -65,17 +65,26 @@ export function GameScreen({ map, difficulty, profile, onRestart, onExit }: {
   const [panel, setPanel] = useState<Panel>(null);
   const [muted, setMuted] = useState(fx.muted);
   const [speed, setSpeed] = useState(() => { const s = Number(stored('speed')); return SPEEDS.includes(s) ? s : 1; });
+  const [films, setFilms] = useState<Unit[]>([]);   // cutscenes waiting to play; the first is on screen
+  const filmDone = useCallback(() => setFilms(f => f.slice(1)), []);
   const [, refresh] = useState(0);
   const redraw = () => refresh(n => n + 1);
 
   // The loop reads the latest settings without restarting.
   const live = useRef({ frozen: false, speed, selected, cursor });
-  useEffect(() => { live.current = { frozen: paused || panel !== null, speed, selected, cursor }; });
+  useEffect(() => { live.current = { frozen: paused || panel !== null || films.length > 0, speed, selected, cursor }; });
+
+  useEffect(() => {
+    const shown = new Set<string>();
+    preloadCutscenes(profile.team);
+    fx.onCast = unit => { if (claimCutscene(unit.id, shown)) { live.current.frozen = true; setFilms(f => [...f, unit]); } };
+    return () => { fx.onCast = () => {}; };
+  }, [fx, profile]);
 
   useEffect(() => {
     const view = new BoardView(canvas.current!, game, fx);
     let frame = 0, last = performance.now(), shown = 0, hiddenAt = 0;
-    const run = (seconds: number, step: number) => { for (; seconds > 0 && !game.result && !game.picking; seconds -= step) game.update(Math.min(seconds, step)); };
+    const run = (seconds: number, step: number) => { for (; seconds > 0 && !game.result && !game.picking && !live.current.frozen; seconds -= step) game.update(Math.min(seconds, step)); };
     const loop = (t: number) => {
       const dt = Math.min((t - last) / 1000, 0.1), { frozen, speed, selected, cursor } = live.current;
       last = t;
@@ -161,6 +170,7 @@ export function GameScreen({ map, difficulty, profile, onRestart, onExit }: {
         </button>)}</div>
         {profile.upgrades.eReroll > 0 && <button disabled={!game.rerolls} onClick={act(() => game.reroll())}>🎲 Reroll ({game.rerolls})</button>}
       </div></div>}
+      {films[0] && !over && <Cutscene key={films[0].id} unit={films[0]} onDone={filmDone} />}
       {result && <Result game={game} muted={muted} onRestart={onRestart} onExit={onExit} />}
     </div>
 
@@ -212,6 +222,7 @@ export function GameScreen({ map, difficulty, profile, onRestart, onExit }: {
       </> : <p>None yet. Level up, or beat a 10th-wave boss.</p>}
     </Dialog>}
     {panel === 'help' && <Dialog title="How to play" onClose={() => setPanel(null)}>
+      <CutsceneSetting />
       <p>Pick a hero, then tap the grass to build it. Tap a hero on the board to upgrade or sell it. Don’t let enemies reach the castle.</p>
       <h3>Elements</h3>
       <p>{(['light', 'dark', 'fire', 'ice', 'thunder', 'light'] as const).map(e => ELEMENT_INFO[e].icon + ' ' + ELEMENT_INFO[e].name).join(' › ')}</p>

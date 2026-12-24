@@ -7,6 +7,7 @@ import { MAPS } from '../game/maps.ts';
 import { newProfile, toggleTeam, type Profile } from '../game/progress.ts';
 import type { GameMap } from '../game/types.ts';
 import { UNITS } from '../game/units.ts';
+import { CutsceneSetting } from './cutscene.tsx';
 import { Figure } from './figure.tsx';
 import { GameScreen } from './game-screen.tsx';
 
@@ -33,6 +34,7 @@ export function Play() {
   return <main>
     <h1>Critter Defense</h1>
     <p>Try-out mode: every stage and hero is open. Progress is not saved.</p>
+    <CutsceneSetting />
     <h2>Stage</h2>
     <ul className="maps">{MAPS.map(m => <li key={m.id}><button aria-pressed={m === map} onClick={() => setMap(m)}>
       <MapPicture map={m} /><b>{m.name}</b><small>{m.label} {m.element && ELEMENT_INFO[m.element].icon}</small>
